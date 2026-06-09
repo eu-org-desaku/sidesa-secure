@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simpayjaya - Sistem Bantuan Pangan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        @media print {
+            .no-print { display: none !important; }
+            .print-area { display: block !important; background: white; color: black; padding: 1.5cm; }
+            body { background: white; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center bg-slate-900 relative overflow-hidden">
+        <div class="absolute w-96 h-96 bg-blue-600/20 rounded-full blur-3xl -top-12 -left-12"></div>
+        <div class="absolute w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl -bottom-12 -right-12"></div>
+        
+        <div class="w-full max-w-md px-6 z-10">
+            <div class="text-center mb-8">
+                <div class="inline-flex mb-4 transform transition hover:scale-105 duration-300">
+                    <img src="https://cdn.phototourl.com/free/2026-06-09-33ebf2a9-3cfb-4443-bd94-95497560cc92.png" alt="Logo" class="h-14 w-14 object-contain">
+                </div>
+                <h1 class="text-2xl font-bold tracking-tight text-white">Simpayjaya</h1>
+                <p class="text-xs text-slate-400 mt-1">Desa Simpayjaya</p>
+            </div>
+
+            <div class="bg-white/95 backdrop-blur-md p-8 rounded-2xl shadow-2xl border border-white/10 space-y-6">
+                <div class="space-y-1">
+                    <h2 class="text-lg font-bold text-slate-900">Selamat Datang Kembali</h2>
+                    <p class="text-xs text-slate-500">Masukkan kredensial akses untuk mengelola data bantuan.</p>
+                </div>
+
+                <form onsubmit="handleLogin(event)" class="space-y-4">
+                    <div id="login-error" class="hidden p-3 bg-red-50 border border-red-100 rounded-xl flex items-start space-x-2.5 text-xs text-red-600">
+                        <i data-lucide="alert-circle" class="h-4.5 w-4.5 shrink-0 mt-0.5"></i>
+                        <span>Username atau kata sandi salah.</span>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider">Nama Pengguna</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400"><i data-lucide="user" class="h-4 w-4"></i></span>
+                            <input type="text" id="login-username" required class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white transition-all" placeholder="admin">
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider">Kata Sandi</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400"><i data-lucide="lock" class="h-4 w-4"></i></span>
+                            <input type="password" id="login-password" required class="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white transition-all" placeholder="••••••••">
+                            <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600">
+                                <i data-lucide="eye" id="password-eye-icon" class="h-4 w-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between text-xs pt-1">
+                        <label class="flex items-center space-x-2 text-slate-600 cursor-pointer">
+                            <input type="checkbox" id="login-remember" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                            <span>Ingat Akun Saya</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="w-full bg-gradient-to-r from-blue-700 to-indigo-800 hover:from-blue-800 hover:to-indigo-900 text-white font-semibold py-3 px-4 rounded-xl text-sm shadow-lg shadow-indigo-700/25 transition duration-300 flex items-center justify-center space-x-2">
+                        <span>Masuk ke Sistem</span>
+                        <i data-lucide="arrow-right" class="h-4 w-4"></i>
+                    </button>
+                </form>
+            </div>
+            <p class="text-center text-slate-500 text-[10px] mt-8">
+                &copy; 2026 Desa Simpayjaya.
+            </p>
+        </div>
+    </div>
+
+    <!-- MAIN APPLICATION WRAPPER -->
+    <div id="main-app" class="hidden flex flex-col min-h-screen">
+        <header class="bg-gradient-to-r from-blue-700 to-indigo-800 text-white shadow-md no-print">
+            <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div class="flex items-center space-x-3">
+                    <div class="p-2 rounded-lg">
+                        <img src="https://cdn.phototourl.com/free/2026-06-09-33ebf2a9-3cfb-4443-bd94-95497560cc92.png" alt="Logo" class="h-8 w-8 object-contain">
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold tracking-tight">Simpayjaya</h1>
+                        <p class="text-xs text-indigo-200">Bantuan Pangan Beras & Minyak 2026</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2 text-xs bg-black/20 px-3 py-1.5 rounded-full text-slate-200">
+                        <i data-lucide="calendar" class="h-4 w-4"></i>
+                        <select id="tahun-anggaran-select" onchange="loadYearData(this.value)" class="bg-transparent border-none text-amber-300 font-bold focus:outline-none cursor-pointer pr-2">
+                            <option value="2026" selected class="text-slate-800">2026 (Aktif)</option>
+                        </select>
+                    </div>
+                    <button onclick="handleLogout()" class="p-2 bg-white/10 hover:bg-red-600/30 text-white rounded-lg transition" title="Log Out"><i data-lucide="log-out" class="h-4.5 w-4.5"></i></button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-grow max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8 w-full no-print">
+            <div class="flex border-b border-slate-200 overflow-x-auto mb-6 bg-white rounded-t-xl shadow-sm">
+                <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn px-5 py-4 text-sm font-medium border-b-2 border-blue-600 text-blue-600 flex items-center space-x-2 whitespace-nowrap"><i data-lucide="layout-dashboard" class="h-4 w-4"></i><span>Dashboard</span></button>
+                <button onclick="switchTab('penerima')" id="tab-penerima" class="tab-btn px-5 py-4 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center space-x-2 whitespace-nowrap"><i data-lucide="database" class="h-4 w-4"></i><span>Data PBP</span></button>
+                <button onclick="switchTab('berita-acara')" id="tab-berita-acara" class="tab-btn px-5 py-4 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center space-x-2 whitespace-nowrap"><i data-lucide="file-text" class="h-4 w-4"></i><span>Cetak Surat/BA</span></button>
+            </div>
+
+            <!-- DASHBOARD TAB -->
+            <div id="content-dashboard" class="tab-content space-y-6">
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+                    <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-100 flex flex-col justify-between"><p class="text-[10px] text-slate-400 font-bold uppercase">Normal</p><h3 class="text-xl font-bold text-emerald-600 mt-1" id="stat-normal">0</h3></div>
+                    <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-100 flex flex-col justify-between"><p class="text-[10px] text-slate-400 font-bold uppercase">Wakil 1 KK</p><h3 class="text-xl font-bold text-sky-600 mt-1" id="stat-perwakilan-1kk">0</h3></div>
+                    <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-100 flex flex-col justify-between"><p class="text-[10px] text-slate-400 font-bold uppercase">Wakil Beda KK</p><h3 class="text-xl font-bold text-orange-600 mt-1" id="stat-perwakilan-beda">0</h3></div>
+                    <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-100 flex flex-col justify-between"><p class="text-[10px] text-slate-400 font-bold uppercase">Pengganti</p><h3 class="text-xl font-bold text-purple-600 mt-1" id="stat-pengganti">0</h3></div>
+                    <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-100 flex flex-col justify-between"><p class="text-[10px] text-slate-400 font-bold uppercase">Wakil PBP</p><h3 class="text-xl font-bold text-amber-600 mt-1" id="stat-perwakilan-pbp">0</h3></div>
+                    <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-100 flex flex-col justify-between"><p class="text-[10px] text-slate-400 font-bold uppercase">Ditolak</p><h3 class="text-xl font-bold text-rose-600 mt-1" id="stat-ditolak">0</h3></div>
+                    <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-100 flex flex-col justify-between"><p class="text-[10px] text-slate-400 font-bold uppercase">Belum Ambil</p><h3 class="text-xl font-bold text-slate-500 mt-1" id="stat-belum">0</h3></div>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+                    <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2 mb-4"><i data-lucide="pie-chart" class="text-blue-600 h-5 w-5"></i>Rekapitulasi Logistik</h3>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-slate-200">
+                            <thead><tr class="bg-slate-50 text-left text-xs text-slate-500 uppercase font-semibold"><th class="px-4 py-3">Metode Pengambilan</th><th class="px-4 py-3 text-center">KPM</th><th class="px-4 py-3 text-center">Beras (Kg)</th><th class="px-4 py-3 text-center">Minyak (L)</th></tr></thead>
+                            <tbody id="rekap-table-body" class="divide-y divide-slate-150 text-xs"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DATA PENERIMA TAB -->
+            <div id="content-penerima" class="tab-content hidden space-y-4">
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col space-y-4">
+                    <div class="flex flex-col md:flex-row gap-4 justify-between items-center">
+                        <div class="relative w-full md:w-80"><span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400"><i data-lucide="search" class="h-4 w-4"></i></span><input type="text" id="search-input" oninput="filterPenerima()" placeholder="Cari nama, NIK, No. KK..." class="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></div>
+                        <button onclick="openAddPenerimaModal()" class="w-full md:w-auto bg-green-600 hover:bg-green-700 text-white font-semibold px-4 py-2 rounded-lg text-sm flex items-center justify-center space-x-1.5 shadow-sm transition"><i data-lucide="plus" class="h-4 w-4"></i><span>Tambah PBP</span></button>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 border-t border-slate-150 pt-3" id="category-buttons-container"></div>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-slate-200 text-xs">
+                            <thead class="bg-slate-50 text-slate-600 font-semibold uppercase"><tr><th class="px-4 py-3 text-left w-16">No</th><th class="px-4 py-3 text-left">Nama PBP</th><th class="px-4 py-3 text-left">No. KK</th><th class="px-4 py-3 text-left">NIK</th><th class="px-4 py-3 text-left">Status</th><th class="px-4 py-3 text-center no-print w-24">Aksi</th></tr></thead>
+                            <tbody id="penerima-table-body" class="divide-y divide-slate-150"></tbody>
+                        </table>
+                    </div>
+                    <div class="p-4 border-t border-slate-200 flex justify-between items-center text-xs text-slate-500">
+                        <span id="pagination-info">Menampilkan 0 KPM</span>
+                        <div class="flex space-x-1"><button onclick="changePage(-1)" class="px-2.5 py-1.5 border border-slate-200 rounded hover:bg-slate-100">Prev</button><button onclick="changePage(1)" class="px-2.5 py-1.5 border border-slate-200 rounded hover:bg-slate-100">Next</button></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BERITA ACARA TAB -->
+            <div id="content-berita-acara" class="tab-content hidden space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 md:col-span-1 space-y-4">
+                        <h3 class="font-bold text-slate-800 text-base flex items-center gap-2"><i data-lucide="edit-3" class="text-blue-600 h-5 w-5"></i> Kustomisasi</h3>
+                        <div class="space-y-3">
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1 uppercase">Jenis Dokumen</label><select id="ba-type-select" onchange="handleBaTypeChange()" class="w-full border border-slate-200 rounded-lg p-2 text-xs"><option value="ba-pengganti">BA Penggantian PBP</option><option value="ba-perwakilan">BA Perwakilan</option><option value="surat-keterangan-pbp">Surat Keterangan Penerima</option><option value="surat-keterangan-belum">Surat Keterangan Belum Ambil</option></select></div>
+                            
+                            <div class="bg-blue-50 border border-blue-200 p-3 rounded-lg space-y-2">
+                                <label class="block text-[10px] font-bold text-blue-800 uppercase tracking-wider flex items-center gap-1"><i data-lucide="database" class="h-3 w-3"></i> Sinkronisasi Data</label>
+                                <select id="ba-pbp-select" onchange="syncPbpDataToForm()" class="w-full border border-blue-300 rounded-lg p-2 text-xs bg-white"><option value="">-- Pilih Nama PBP --</option></select>
+                                <div id="ba-pbp-details" class="hidden text-[11px] text-slate-700 space-y-1 pt-1">
+                                    <p>NIK: <span id="ba-pbp-nik" class="font-mono font-bold text-slate-900"></span></p>
+                                    <p>No. KK: <span id="ba-pbp-kk" class="font-mono font-bold text-slate-900"></span></p>
+                                    <p>Status: <span id="ba-pbp-status" class="font-bold text-blue-800"></span></p>
+                                    <button onclick="addSelectedPbpToBa()" id="btn-add-to-ba" class="hidden w-full mt-2 bg-indigo-600 hover:bg-indigo-700 text-white py-1.5 rounded text-[10px] font-bold transition flex items-center justify-center gap-1"><i data-lucide="plus-circle" class="h-3.5 w-3.5"></i> Masukkan ke Tabel BA</button>
+                                </div>
+                            </div>
+
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1 uppercase">Desa/Kelurahan</label><input type="text" id="ba-desa" value="Simpayjaya" oninput="updateBaTemplate()" class="w-full border border-slate-200 rounded-lg p-2 text-xs"></div>
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1 uppercase">Kecamatan</label><input type="text" id="ba-kecamatan" value="Karangkancana" oninput="updateBaTemplate()" class="w-full border border-slate-200 rounded-lg p-2 text-xs"></div>
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1 uppercase">Kabupaten/Kota</label><input type="text" id="ba-kabupaten" value="Kuningan" oninput="updateBaTemplate()" class="w-full border border-slate-200 rounded-lg p-2 text-xs"></div>
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1 uppercase">Kepala Desa/Lurah</label><input type="text" id="ba-kades" value="IMAN SUPARMAN, S.IP" oninput="updateBaTemplate()" class="w-full border border-slate-200 rounded-lg p-2 text-xs"></div>
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1 uppercase">Tanggal</label><input type="date" id="ba-date" value="2026-05-29" onchange="updateBaTemplate()" class="w-full border border-slate-200 rounded-lg p-2 text-xs"></div>
+                        </div>
+                        <button onclick="openEditTabelBaModal()" id="btn-edit-ba-table" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 px-4 rounded-lg text-xs flex items-center justify-center space-x-2 transition-all"><i data-lucide="table-properties" class="h-4 w-4"></i><span>Edit Tabel BA</span></button>
+                        <button onclick="printBA()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-4 rounded-lg text-xs flex items-center justify-center space-x-2 transition-all"><i data-lucide="printer" class="h-4 w-4"></i><span>Cetak</span></button>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 md:col-span-2 overflow-auto max-h-[700px] bg-slate-100">
+                        <div id="ba-preview-container" class="bg-white p-8 shadow-md border border-slate-200 min-h-[842px] max-w-[595px] mx-auto text-[11px] text-black leading-relaxed"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- MODAL: ADD / EDIT RECIPENT -->
+        <div id="penerima-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-xl shadow-xl border border-slate-200 max-w-md w-full overflow-hidden transition-all">
+                <div class="bg-gradient-to-r from-blue-700 to-indigo-800 text-white px-5 py-4 flex justify-between items-center"><h3 class="font-bold text-sm flex items-center gap-2" id="penerima-modal-title"><i data-lucide="user-plus" class="h-4 w-4"></i><span>Tambah</span></h3><button onclick="closePenerimaModal()" class="text-white/80 hover:text-white"><i data-lucide="x" class="h-5 w-5"></i></button></div>
+                <div class="p-5 space-y-4">
+                    <input type="hidden" id="penerima-edit-index">
+                    <div><label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Nama Penerima</label><input type="text" id="penerima-nama" class="w-full border border-slate-200 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500"></div>
+                    <div class="grid grid-cols-2 gap-3"><div><label class="block text-xs font-semibold text-slate-600 uppercase mb-1">NIK</label><input type="text" id="penerima-nik" class="w-full border border-slate-200 rounded-lg p-2 text-xs font-mono" maxlength="16"></div><div><label class="block text-xs font-semibold text-slate-600 uppercase mb-1">No. KK</label><input type="text" id="penerima-kk" class="w-full border border-slate-200 rounded-lg p-2 text-xs font-mono" maxlength="16"></div></div>
+                    <div><label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Aksi</label><select id="penerima-status" class="w-full border border-slate-200 rounded-lg p-2 text-xs"><option value="normal">Normal</option><option value="perwakilan_1kk">Perwakilan 1 KK</option><option value="perwakilan_beda">Perwakilan Beda KK</option><option value="pengganti">Pengganti</option><option value="perwakilan_pbp">Perwakilan PBP</option><option value="ditolak">Ditolak</option><option value="belum">Belum Mengambil</option></select></div>
+                </div>
+                <div class="bg-slate-50 px-5 py-3.5 flex justify-end gap-2 border-t border-slate-100"><button onclick="closePenerimaModal()" class="px-4 py-2 rounded-lg text-xs bg-slate-200 text-slate-700 font-semibold hover:bg-slate-300">Batal</button><button onclick="savePenerima()" class="px-4 py-2 rounded-lg text-xs bg-blue-600 text-white font-semibold shadow hover:bg-blue-700">Simpan</button></div>
+            </div>
+        </div>
+
+        <!-- MODAL: DELETE CONFIRMATION -->
+        <div id="delete-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-xl shadow-xl border border-slate-200 max-w-sm w-full overflow-hidden">
+                <div class="p-5 text-center"><div class="w-12 h-12 bg-red-50 text-red-600 rounded-full flex items-center justify-center mx-auto mb-3"><i data-lucide="alert-triangle" class="h-6 w-6"></i></div><h3 class="font-bold text-sm text-slate-800 mb-1">Hapus Data?</h3><p class="text-xs text-slate-500">Hapus <strong id="delete-recipient-name" class="text-slate-800">-</strong>?</p><input type="hidden" id="delete-recipient-index"></div>
+                <div class="bg-slate-50 px-5 py-3.5 flex justify-center gap-2 border-t border-slate-100"><button onclick="closeDeleteModal()" class="px-4 py-2 rounded-lg text-xs bg-slate-200 text-slate-700 font-semibold hover:bg-slate-300">Batal</button><button onclick="executeDelete()" class="px-4 py-2 rounded-lg text-xs bg-red-600 text-white font-semibold shadow hover:bg-red-700">Hapus</button></div>
+            </div>
+        </div>
+
+        <!-- MODAL: EDIT TABLE DATA FOR BA -->
+        <div id="tabel-ba-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-xl shadow-xl border border-slate-200 max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col transition-all">
+                <div class="bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 px-5 py-4 flex justify-between items-center"><h3 class="font-bold text-sm flex items-center gap-2"><i data-lucide="table-properties" class="h-4 w-4"></i><span id="tabel-ba-modal-title">Edit Tabel</span></h3><button onclick="closeEditTabelBaModal()" class="text-slate-950/80 hover:text-slate-950"><i data-lucide="x" class="h-5 w-5"></i></button></div>
+                <div class="p-5 overflow-y-auto flex-grow space-y-4 text-xs" id="tabel-ba-editor-content"></div>
+                <div class="bg-slate-50 px-5 py-3.5 flex justify-between gap-2 border-t border-slate-100">
+                    <button onclick="addBaTableRow()" class="px-3 py-2 rounded-lg text-xs bg-green-600 hover:bg-green-700 text-white font-semibold flex items-center gap-1"><i data-lucide="plus" class="h-3 w-3"></i> Tambah Baris</button>
+                    <div class="flex gap-2"><button onclick="closeEditTabelBaModal()" class="px-4 py-2 rounded-lg text-xs bg-slate-200 text-slate-700 font-semibold hover:bg-slate-300">Batal</button><button onclick="saveBaTableData()" class="px-4 py-2 rounded-lg text-xs bg-blue-600 text-white font-semibold shadow hover:bg-blue-700">Simpan</button></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="ba-print-area" class="hidden print-area"></div>
+        <footer class="bg-slate-800 text-slate-400 text-xs py-6 border-t border-slate-700 mt-12 no-print"><div class="max-w-7xl mx-auto px-4 text-center">&copy; 2026 Simpayjaya</div></footer>
+    </div>
+
+    <script>
+        let activeTab = 'dashboard', currentFilter = 'semua', currentPage = 1, activeYear = '2026', allYearsData = {}, originalPbpList = [], filteredPbpList = [], selectedPbpForBa = null;
+        const rowsPerPage = 10;
+        let packageRice = "20 Kg Beras", packageOil = "4 Liter Minyak Goreng", officerName = "DWI ERAWAN, S.Sos", officerRole = "Koordinator Distribusi", officerNip = "NIP. 19850312 201101 1 003";
+        
+        const statusColors = { 'normal': 'bg-emerald-100 text-emerald-800', 'perwakilan_1kk': 'bg-sky-100 text-sky-800', 'perwakilan_beda': 'bg-orange-100 text-orange-800', 'pengganti': 'bg-purple-100 text-purple-800', 'perwakilan_pbp': 'bg-amber-100 text-amber-800', 'ditolak': 'bg-rose-100 text-rose-800', 'belum': 'bg-slate-100 text-slate-800' };
+        const statusLabels = { 'normal': 'Normal', 'perwakilan_1kk': 'Perwakilan 1 KK', 'perwakilan_beda': 'Perwakilan Beda KK', 'pengganti': 'Pengganti', 'perwakilan_pbp': 'Perwakilan PBP', 'ditolak': 'Ditolak', 'belum': 'Belum Mengambil' };
+
+        const penggantiList = [
+            { no_asli: "KASTINI", kk_asli: "3208291234567891", nik_asli: "3208291234567890", nama_ganti: "NELI KURNIAWATI", kk_ganti: "3208291104190012", nik_ganti: "3208294406980001", sebab: "Pindah Domisili" }
+        ];
+        const perwakilanList = [
+            { nama_asli: "TARWINAH", kk_asli: "3208291402200003", nik_asli: "3208294803920001", nama_wakil: "SUTRISNO", kk_wakil: "3208291402200003", nik_wakil: "3208291102810004", hubungan: "Suami" }
+        ];
+
+        function initAnnualDatabase() {
+            const savedData = localStorage.getItem('pbp_database_v11');
+            if (savedData) { allYearsData = JSON.parse(savedData); return; }
+            const base2026 = [
+                { no: 1, nama: "AAM AMALIAH", nik: "3208296501950002", kk: "3208291802160005", status: "normal" },
+                { no: 2, nama: "AAN ROZANAH", nik: "3208295008970002", kk: "3208293001170002", status: "normal" },
+                { no: 3, nama: "ABDUL ROHIM", nik: "3208280103830002", kk: "3208281610080001", status: "perwakilan_1kk" },
+                { no: 4, nama: "ADE HIDAYAT", nik: "3208290305830003", kk: "3208291205080007", status: "ditolak" },
+                { no: 5, nama: "NELI KURNIAWATI", nik: "3208294406980001", kk: "3208291104190012", status: "pengganti" },
+                { no: 6, nama: "TARWINAH", nik: "3208294803920001", kk: "3208291402200003", status: "perwakilan_beda" },
+                { no: 7, nama: "KARSUM", nik: "3208290505820002", kk: "3208291206180005", status: "belum" }
+            ];
+            allYearsData['2026'] = [...base2026];
+            for (let i = 8; i <= 120; i++) {
+                let type = "normal"; if (i % 7 === 0) type = "perwakilan_1kk"; else if (i % 9 === 0) type = "pengganti"; else if (i % 11 === 0) type = "belum"; else if (i % 13 === 0) type = "ditolak";
+                allYearsData['2026'].push({ no: i, nama: `PENERIMA MANFAAT #${i}`, nik: `320829${Math.floor(1000000000 + Math.random() * 9000000000)}`, kk: `320829${Math.floor(1000000000 + Math.random() * 9000000000)}`, status: type });
+            }
+            saveDatabase();
+        }
+
+        function saveDatabase() { localStorage.setItem('pbp_database_v11', JSON.stringify(allYearsData)); }
+
+        function checkAuthentication() {
+            const isLoggedIn = localStorage.getItem('sibp_logged_in') === 'true' || sessionStorage.getItem('sibp_logged_in') === 'true';
+            if (isLoggedIn) { document.getElementById('login-screen').classList.add('hidden'); document.getElementById('main-app').classList.remove('hidden'); initAnnualDatabase(); loadYearData(activeYear); } 
+            else { document.getElementById('login-screen').classList.remove('hidden'); document.getElementById('main-app').classList.add('hidden'); lucide.createIcons(); }
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            if (document.getElementById('login-username').value.trim() === 'admin' && document.getElementById('login-password').value === 'admin2026') {
+                document.getElementById('login-error').classList.add('hidden');
+                if (document.getElementById('login-remember').checked) localStorage.setItem('sibp_logged_in', 'true'); else sessionStorage.setItem('sibp_logged_in', 'true');
+                checkAuthentication();
+            } else { document.getElementById('login-error').classList.remove('hidden'); }
+        }
+
+        function handleLogout() { if (confirm("Keluar?")) { localStorage.removeItem('sibp_logged_in'); sessionStorage.removeItem('sibp_logged_in'); checkAuthentication(); } }
+        function togglePasswordVisibility() { const p = document.getElementById('login-password'); const i = document.getElementById('password-eye-icon'); if(p.type==="password"){p.type="text";i.setAttribute("data-lucide","eye-off")}else{p.type="password";i.setAttribute("data-lucide","eye")} lucide.createIcons(); }
+
+        function loadYearData(year) { activeYear = year; originalPbpList = allYearsData[activeYear] || []; currentPage = 1; updateDashboardStats(); filterPenerima(); populatePbpDropdown(); updateBaTemplate(); }
+
+        function populatePbpDropdown() { const s = document.getElementById('ba-pbp-select'); s.innerHTML = '<option value="">-- Pilih Nama PBP --</option>'; originalPbpList.forEach(pbp => { const o = document.createElement('option'); o.value = pbp.no; o.textContent = `${pbp.nama} (${pbp.nik})`; s.appendChild(o); }); }
+
+        function syncPbpDataToForm() {
+            const noVal = document.getElementById('ba-pbp-select').value; const d = document.getElementById('ba-pbp-details'); const b = document.getElementById('btn-add-to-ba'); const t = document.getElementById('ba-type-select').value;
+            if (!noVal) { d.classList.add('hidden'); selectedPbpForBa = null; updateBaTemplate(); return; }
+            selectedPbpForBa = originalPbpList.find(x => x.no === parseInt(noVal));
+            document.getElementById('ba-pbp-nik').innerText = selectedPbpForBa.nik; document.getElementById('ba-pbp-kk').innerText = selectedPbpForBa.kk; document.getElementById('ba-pbp-status').innerText = statusLabels[selectedPbpForBa.status];
+            d.classList.remove('hidden');
+            if (t === 'ba-pengganti' || t === 'ba-perwakilan') b.classList.remove('hidden'); else b.classList.add('hidden');
+            updateBaTemplate();
+        }
+
+        function handleBaTypeChange() { const t = document.getElementById('ba-type-select').value; const b = document.getElementById('btn-add-to-ba'); const e = document.getElementById('btn-edit-ba-table'); if (t === 'ba-pengganti' || t === 'ba-perwakilan') { e.classList.remove('hidden'); if (selectedPbpForBa) b.classList.remove('hidden'); } else { e.classList.add('hidden'); b.classList.add('hidden'); } updateBaTemplate(); }
+
+        function addSelectedPbpToBa() {
+            if(!selectedPbpForBa) return; const t = document.getElementById('ba-type-select').value;
+            if (t === 'ba-pengganti') { if(penggantiList.find(x => x.nik_asli === selectedPbpForBa.nik)) { alert('Sudah ada'); return; } penggantiList.push({ no_asli: selectedPbpForBa.nama, kk_asli: selectedPbpForBa.kk, nik_asli: selectedPbpForBa.nik, nama_ganti: "", kk_ganti: "", nik_ganti: "", sebab: "" }); alert('Masuk Tabel BA Pengganti! Lengkapi via Edit Tabel BA.'); }
+            else if (t === 'ba-perwakilan') { if(perwakilanList.find(x => x.nik_asli === selectedPbpForBa.nik)) { alert('Sudah ada'); return; } perwakilanList.push({ nama_asli: selectedPbpForBa.nama, kk_asli: selectedPbpForBa.kk, nik_asli: selectedPbpForBa.nik, nama_wakil: "", kk_wakil: "", nik_wakil: "", hubungan: "" }); alert('Masuk Tabel BA Perwakilan! Lengkapi via Edit Tabel BA.'); }
+            updateBaTemplate();
+        }
+
+        function updateDashboardStats() {
+            let stats = { normal: 0, perwakilan_1kk: 0, perwakilan_beda: 0, pengganti: 0, perwakilan_pbp: 0, ditolak: 0, belum: 0 };
+            originalPbpList.forEach(i => { if (stats[i.status] !== undefined) stats[i.status]++; });
+            document.getElementById('stat-normal').innerText = stats.normal; document.getElementById('stat-perwakilan-1kk').innerText = stats.perwakilan_1kk; document.getElementById('stat-perwakilan-beda').innerText = stats.perwakilan_beda; document.getElementById('stat-pengganti').innerText = stats.pengganti; document.getElementById('stat-perwakilan-pbp').innerText = stats.perwakilan_pbp; document.getElementById('stat-ditolak').innerText = stats.ditolak; document.getElementById('stat-belum').innerText = stats.belum;
+
+            const btnContainer = document.getElementById('category-buttons-container'); btnContainer.innerHTML = '';
+            [{key:'semua', label:'Semua'}, ...Object.keys(statusLabels).map(k=>({key:k, label: statusLabels[k]}))].forEach(c => {
+                const count = c.key === 'semua' ? originalPbpList.length : (stats[c.key] || 0); const isActive = currentFilter === c.key;
+                const btn = document.createElement('button'); btn.onclick = () => setFilterCategory(c.key); btn.className = `cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${isActive ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
+                btn.innerText = `${c.label} (${count})`; btnContainer.appendChild(btn);
+            });
+
+            const tbody = document.getElementById('rekap-table-body'); tbody.innerHTML = '';
+            const itemsMap = [ { key: 'normal', mB: 20, mM: 4 }, { key: 'perwakilan_1kk', mB: 20, mM: 4 }, { key: 'perwakilan_beda', mB: 20, mM: 4 }, { key: 'pengganti', mB: 20, mM: 4 }, { key: 'perwakilan_pbp', mB: 20, mM: 4 }, { key: 'ditolak', mB: 0, mM: 0 }, { key: 'belum', mB: 20, mM: 4 } ];
+            let tK=0, tB=0, tM=0;
+            itemsMap.forEach(item => { let c = stats[item.key] || 0; tK+=c; tB+=c*item.mB; tM+=c*item.mM; tbody.innerHTML += `<tr class="hover:bg-slate-50"><td class="px-4 py-2.5 font-medium text-slate-700">${statusLabels[item.key]}</td><td class="px-4 py-2.5 text-center font-bold text-slate-600">${c}</td><td class="px-4 py-2.5 text-center text-slate-500">${c*item.mB>0?(c*item.mB)+' Kg':'-'}</td><td class="px-4 py-2.5 text-center text-slate-500">${c*item.mM>0?(c*item.mM)+' L':'-'}</td></tr>`; });
+            tbody.innerHTML += `<tr class="bg-slate-100 font-bold text-xs"><td class="px-4 py-3">Total</td><td class="px-4 py-3 text-center">${tK}</td><td class="px-4 py-3 text-center">${tB} Kg</td><td class="px-4 py-3 text-center">${tM} L</td></tr>`;
+        }
+
+        function switchTab(tab) { document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('border-blue-600', 'text-blue-600'); b.classList.add('border-transparent', 'text-slate-500'); }); document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden')); document.getElementById(`tab-${tab}`).classList.remove('border-transparent', 'text-slate-500'); document.getElementById(`tab-${tab}`).classList.add('border-blue-600', 'text-blue-600'); document.getElementById(`content-${tab}`).classList.remove('hidden'); }
+        function setFilterCategory(cat) { currentFilter = cat; currentPage = 1; updateDashboardStats(); filterPenerima(); }
+        function filterPenerima() { const q = document.getElementById('search-input').value.toLowerCase(); filteredPbpList = originalPbpList.filter(i => (i.nama.toLowerCase().includes(q) || i.nik.includes(q) || i.kk.includes(q)) && (currentFilter === 'semua' || i.status === currentFilter)); renderPenerimaTable(); }
+        
+        function renderPenerimaTable() {
+            const tbody = document.getElementById('penerima-table-body'); tbody.innerHTML = ''; const start = (currentPage - 1) * rowsPerPage; const end = Math.min(start + rowsPerPage, filteredPbpList.length); const rows = filteredPbpList.slice(start, end);
+            if (rows.length === 0) { tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-400 text-xs">Kosong</td></tr>`; document.getElementById('pagination-info').innerText = "0 KPM"; lucide.createIcons(); return; }
+            rows.forEach(item => { tbody.innerHTML += `<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-semibold text-slate-400">${item.no}</td><td class="px-4 py-3 font-bold text-slate-800">${item.nama}</td><td class="px-4 py-3 text-slate-600 font-mono">${item.kk}</td><td class="px-4 py-3 text-slate-600 font-mono">${item.nik}</td><td class="px-4 py-3"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${statusColors[item.status]}">${statusLabels[item.status]}</span></td><td class="px-4 py-3 text-center no-print"><div class="flex items-center justify-center space-x-2"><button onclick="openEditPenerimaModal(${item.no})" class="p-1 text-amber-600 hover:text-amber-800 hover:bg-amber-50 rounded"><i data-lucide="edit-2" class="h-4 w-4"></i></button><button onclick="openDeleteConfirmation(${item.no})" class="p-1 text-red-600 hover:text-red-800 hover:bg-red-50 rounded"><i data-lucide="trash-2" class="h-4 w-4"></i></button></div></td></tr>`; });
+            document.getElementById('pagination-info').innerText = `${start + 1}-${end} dari ${filteredPbpList.length}`; lucide.createIcons();
+        }
+        function changePage(d) { const m = Math.ceil(filteredPbpList.length / rowsPerPage); currentPage += d; if (currentPage < 1) currentPage = 1; if (currentPage > m) currentPage = m; renderPenerimaTable(); }
+
+        function openAddPenerimaModal() { document.getElementById('penerima-modal-title').innerHTML = `<i data-lucide="user-plus" class="h-4 w-4"></i> <span>Tambah</span>`; document.getElementById('penerima-edit-index').value = ""; document.getElementById('penerima-nama').value = ""; document.getElementById('penerima-nik').value = ""; document.getElementById('penerima-kk').value = ""; document.getElementById('penerima-status').value = "normal"; document.getElementById('penerima-modal').classList.remove('hidden'); lucide.createIcons(); }
+        function openEditPenerimaModal(no) { const i = originalPbpList.find(x => x.no === no); if (!i) return; document.getElementById('penerima-modal-title').innerHTML = `<i data-lucide="edit-2" class="h-4 w-4"></i> <span>Edit</span>`; document.getElementById('penerima-edit-index').value = i.no; document.getElementById('penerima-nama').value = i.nama; document.getElementById('penerima-nik').value = i.nik; document.getElementById('penerima-kk').value = i.kk; document.getElementById('penerima-status').value = i.status; document.getElementById('penerima-modal').classList.remove('hidden'); lucide.createIcons(); }
+        function closePenerimaModal() { document.getElementById('penerima-modal').classList.add('hidden'); }
+        function savePenerima() { const eId = document.getElementById('penerima-edit-index').value; const n = document.getElementById('penerima-nama').value.trim().toUpperCase(); const ni = document.getElementById('penerima-nik').value.trim(); const k = document.getElementById('penerima-kk').value.trim(); const s = document.getElementById('penerima-status').value; if (!n || !ni || !k) { alert("Lengkapi!"); return; } if (eId) { const idx = originalPbpList.findIndex(x => x.no === parseInt(eId)); if (idx !== -1) { originalPbpList[idx].nama=n; originalPbpList[idx].nik=ni; originalPbpList[idx].kk=k; originalPbpList[idx].status=s; } } else { originalPbpList.push({ no: originalPbpList.length > 0 ? Math.max(...originalPbpList.map(o => o.no)) + 1 : 1, nama: n, nik: ni, kk: k, status: s }); } allYearsData[activeYear] = originalPbpList; saveDatabase(); updateDashboardStats(); filterPenerima(); populatePbpDropdown(); closePenerimaModal(); }
+        function openDeleteConfirmation(no) { const i = originalPbpList.find(x => x.no === no); if (!i) return; document.getElementById('delete-recipient-name').innerText = i.nama; document.getElementById('delete-recipient-index').value = i.no; document.getElementById('delete-modal').classList.remove('hidden'); }
+        function closeDeleteModal() { document.getElementById('delete-modal').classList.add('hidden'); }
+        function executeDelete() { const idNo = parseInt(document.getElementById('delete-recipient-index').value); const idx = originalPbpList.findIndex(x => x.no === idNo); if (idx !== -1) originalPbpList.splice(idx, 1); allYearsData[activeYear] = originalPbpList; saveDatabase(); updateDashboardStats(); filterPenerima(); populatePbpDropdown(); closeDeleteModal(); }
+
+        function formatTanggal(d) { return new Date(d).toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' }); }
+
+        function updateBaTemplate() {
+            const bT = document.getElementById('ba-type-select').value; const d = document.getElementById('ba-desa').value; const k = document.getElementById('ba-kecamatan').value; const kb = document.getElementById('ba-kabupaten').value; const kd = document.getElementById('ba-kades').value; const tgl = formatTanggal(document.getElementById('ba-date').value);
+            
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const dateString = now.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+            const kopSurat = `
+            <div style="text-align: center; border-bottom: 3px double black; padding-bottom: 8px; margin-bottom: 15px; font-family: 'Times New Roman', serif;">
+                <table style="width: 100%; border: none;">
+                    <tr>
+                        <td style="width: 70px; vertical-align: middle; text-align: center;">
+                            <img src="https://cdn.phototourl.com/free/2026-06-09-325c4901-7f50-43ef-9025-9624d9fc07c2.png" style="width: 65px; height: 65px; object-fit: contain;">
+                        </td>
+                        <td style="vertical-align: middle; text-align: center;">
+                            <p style="margin:0; font-weight:bold; font-size:12px;">PEMERINTAH KABUPATEN ${kb.toUpperCase()}</p>
+                            <p style="margin:0; font-weight:bold; font-size:14px;">KECAMATAN ${k.toUpperCase()}</p>
+                            <p style="margin:0; font-weight:bold; font-size:16px; letter-spacing: 2px;">DESA ${d.toUpperCase()}</p>
+                            <p style="margin:0; font-size:9px; margin-top:2px;">Kantor Desa ${d}, Kecamatan ${k}, Kabupaten ${kb}</p>
+                        </td>
+                        <td style="width: 70px;"></td>
+                    </tr>
+                </table>
+            </div>`;
+
+            const footerSurat = `
+            <div style="margin-top: 30px; padding-top: 5px; border-top: 1px solid #aaa; text-align: center; font-size: 8px; color: #555; font-family: Arial, sans-serif;">
+                Printed By: <strong>Simpayjaya</strong> | Tanggal Cetak: ${dateString} | Jam: ${timeString}
+            </div>`;
+
+            let contentHtml = "";
+
+            if (bT === "ba-pengganti") {
+                contentHtml = `<div class="text-center font-bold text-xs uppercase pb-4 mb-4">BERITA ACARA PENGGANTIAN PENERIMA BANTUAN PANGAN (PBP)<br>PERIODE PERTAHUN - TAHUN ANGGARAN ${activeYear}</div><p class="mb-3 text-justify">Pada hari ini, tanggal <strong>${tgl}</strong>, bertempat di Kantor Balai Desa <strong>${d}</strong>, Kecamatan <strong>${k}</strong>, Kabupaten <strong>${kb}</strong>, kami yang bertandatangan di bawah ini telah melakukan proses verifikasi lapangan dan penggantian Penerima Bantuan Pangan (PBP) Utama yang berhalangan tetap atau tidak lagi memenuhi syarat penerima manfaat sesuai ketetapan pusat dengan rincian sebagai berikut:</p><table class="w-full border-collapse border border-black text-left text-[9px] my-3 leading-normal"><thead><tr class="bg-gray-100 text-center font-bold"><th class="border border-black p-1" rowspan="2">No</th><th class="border border-black p-1" colspan="3">PBP Utama</th><th class="border border-black p-1" colspan="3">PBP Pengganti</th><th class="border border-black p-1" rowspan="2">Alasan Penggantian</th></tr><tr class="bg-gray-100 text-center font-bold"><th class="border border-black p-1">Nama</th><th class="border border-black p-1">KK</th><th class="border border-black p-1">NIK</th><th class="border border-black p-1">Nama</th><th class="border border-black p-1">KK</th><th class="border border-black p-1">NIK</th></tr></thead><tbody>${penggantiList.map((x, i) => `<tr><td class="border border-black p-1 text-center">${i + 1}</td><td class="border border-black p-1">${x.no_asli}</td><td class="border border-black p-1 font-mono">${x.kk_asli}</td><td class="border border-black p-1 font-mono">${x.nik_asli}</td><td class="border border-black p-1 font-bold text-indigo-900">${x.nama_ganti}</td><td class="border border-black p-1 font-mono">${x.kk_ganti}</td><td class="border border-black p-1 font-mono">${x.nik_ganti}</td><td class="border border-black p-1">${x.sebab}</td></tr>`).join('')}</tbody></table><p class="mb-4 text-justify">Penggantian ini dilaksanakan sesuai petunjuk operasional pendistribusian CPP berupa bantuan <strong>${packageRice}</strong> dan <strong>${packageOil}</strong>. Laporan ini diserahkan kepada pihak Bulog serta Dinas Sosial Kabupaten ${kb} sebagai dokumen pelaporan pertanggungjawaban yang sah.</p><div class="grid grid-cols-2 text-center mt-6 gap-4"><div><p>Mengetahui,</p><p class="font-bold">Kepala Desa ${d}</p><div class="h-12"></div><p class="font-bold underline">${kd}</p></div><div><p>${d}, ${tgl}</p><p class="font-bold">Petugas Penyalur</p><div class="h-12"></div><p class="font-bold underline">${officerName}</p><p class="text-[8px]">${officerNip}</p></div></div>`;
+            } else if (bT === "ba-perwakilan") {
+                contentHtml = `<div class="text-center font-bold text-xs uppercase pb-4 mb-4">BERITA ACARA PERWAKILAN PBP<br>TAHUN ANGGARAN ${activeYear}</div><p class="mb-3 text-justify">Pada hari ini, tanggal <strong>${tgl}</strong>, di Desa <strong>${d}</strong>, telah diserahterimakan bantuan <strong>${packageRice}</strong> dan <strong>${packageOil}</strong> kepada pihak perwakilan yang sah:</p><table class="w-full border-collapse border border-black text-left text-[9px] my-3 leading-normal"><thead><tr class="bg-gray-100 text-center font-bold"><th class="border border-black p-1" rowspan="2">No</th><th class="border border-black p-1" colspan="3">Penerima Asli</th><th class="border border-black p-1" colspan="3">Penerima Perwakilan</th><th class="border border-black p-1" rowspan="2">Hubungan</th></tr><tr class="bg-gray-100 text-center font-bold"><th class="border border-black p-1">Nama</th><th class="border border-black p-1">KK</th><th class="border border-black p-1">NIK</th><th class="border border-black p-1">Nama</th><th class="border border-black p-1">KK</th><th class="border border-black p-1">NIK</th></tr></thead><tbody>${perwakilanList.map((x, i) => `<tr><td class="border border-black p-1 text-center">${i + 1}</td><td class="border border-black p-1">${x.nama_asli}</td><td class="border border-black p-1 font-mono">${x.kk_asli}</td><td class="border border-black p-1 font-mono">${x.nik_asli}</td><td class="border border-black p-1 font-bold text-amber-900">${x.nama_wakil}</td><td class="border border-black p-1 font-mono">${x.kk_wakil}</td><td class="border border-black p-1 font-mono">${x.nik_wakil}</td><td class="border border-black p-1">${x.hubungan}</td></tr>`).join('')}</tbody></table><div class="grid grid-cols-2 text-center mt-6 gap-4"><div><p>Mengetahui,</p><p class="font-bold">Kepala Desa ${d}</p><div class="h-12"></div><p class="font-bold underline">${kd}</p></div><div><p>${d}, ${tgl}</p><p class="font-bold">Petugas</p><div class="h-12"></div><p class="font-bold underline">${officerName}</p><p class="text-[8px]">${officerNip}</p></div></div>`;
+            } else if (bT === "surat-keterangan-pbp" || bT === "surat-keterangan-belum") {
+                const pbp = selectedPbpForBa;
+                if (!pbp) { contentHtml = `<div class="flex flex-col items-center justify-center h-64 text-slate-400 text-sm"><i data-lucide="file-search" class="h-10 w-10 mb-2 text-slate-300"></i><p>Harap pilih Nama PBP dari Data Utama terlebih dahulu.</p></div>`; } 
+                else {
+                    const isBelum = bT === "surat-keterangan-belum"; 
+                    const judulSurat = isBelum ? "SURAT KETERANGAN BELUM MENGAMBIL BANTUAN PANGAN" : "SURAT KETERANGAN PENERIMA BANTUAN PANGAN";
+                    const isiSurat = isBelum 
+                        ? `Bahwa yang bertanda tangan di bawah ini, Kepala Desa/Kelurahan <strong>${d}</strong>, Kecamatan <strong>${k}</strong>, Kabupaten <strong>${kb}</strong>, menerangkan bahwa warga bersangkutan là PBP yang <strong>BELUM MENGAMBIL</strong> bantuan pada periode Tahun Anggaran ${activeYear}.`
+                        : `Bahwa yang bertanda tangan di bawah ini, Kepala Desa/Kelurahan <strong>${d}</strong>, Kecamatan <strong>${k}</strong>, Kabupaten <strong>${kb}</strong>, menerangkan bahwa warga bersangkutan là benar tercatat sebagai <strong>PENERIMA BANTUAN PANGAN (PBP)</strong> pada periode Tahun Anggaran ${activeYear}.`;
+                    
+                    contentHtml = `<div class="text-center font-bold text-xs uppercase pb-4 mb-4">${judulSurat}<br>TAHUN ANGGARAN ${activeYear}</div><p class="mb-3 text-justify">Nomor: 470/ ${d.substring(0,3).toUpperCase()} /SK/${activeYear}</p><p class="mb-3 text-justify">${isiSurat}</p><div class="bg-gray-50 border border-gray-300 p-3 rounded my-4 text-[10px]"><table class="w-full text-left"><tr><td class="py-1 font-semibold w-24">Nama Lengkap</td><td>: ${pbp.nama}</td></tr><tr><td class="py-1 font-semibold">NIK (KTP)</td><td>: <span class="font-mono">${pbp.nik}</span></td></tr><tr><td class="py-1 font-semibold">No. Kartu Keluarga</td><td>: <span class="font-mono">${pbp.kk}</span></td></tr><tr><td class="py-1 font-semibold">Status Pencatatan</td><td>: ${statusLabels[pbp.status]}</td></tr><tr><td class="py-1 font-semibold">Alokasi Paket</td><td>: ${packageRice} & ${packageOil}</td></tr></table></div><p class="mb-4 text-justify">Demikian surat keterangan ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.</p><div class="text-right mt-6 pr-8"><p>${d}, ${tgl}</p><p class="font-bold">Kepala Desa/Lurah ${d}</p><div class="h-16"></div><p class="font-bold underline">${kd}</p><p class="text-[9px]">Pimpinan Pemerintahan Setempat</p></div>`;
+                }
+            }
+
+            const finalHtml = kopSurat + contentHtml + footerSurat;
+            document.getElementById('ba-preview-container').innerHTML = finalHtml; 
+            document.getElementById('ba-print-area').innerHTML = finalHtml; 
+            lucide.createIcons();
+        }
+
+        function openEditTabelBaModal() {
+            const baType = document.getElementById('ba-type-select').value; const container = document.getElementById('tabel-ba-editor-content'); container.innerHTML = '';
+            if (baType === "ba-pengganti") {
+                document.getElementById('tabel-ba-modal-title').innerText = "Edit Tabel BA Penggantian";
+                let tableHtml = `<table class="min-w-full divide-y divide-slate-200 text-xs"><thead class="bg-slate-50"><tr><th class="p-2 text-left font-semibold text-slate-600">PBP Utama (Nama, KK, NIK)</th><th class="p-2 text-left font-semibold text-slate-600">PBP Pengganti (Nama, KK, NIK)</th><th class="p-2 text-left font-semibold text-slate-600 w-40">Alasan</th><th class="p-2 text-center font-semibold text-slate-600 w-12">Hapus</th></tr></thead><tbody class="divide-y divide-slate-200" id="editor-ba-tbody">`;
+                penggantiList.forEach(x => { tableHtml += `<tr class="hover:bg-slate-50"><td class="p-2 space-y-1"><input type="text" placeholder="Nama" value="${x.no_asli}" class="w-full p-1 border rounded text-[11px] field-no-asli font-bold"><input type="text" placeholder="No. KK" value="${x.kk_asli}" class="w-full p-1 border rounded text-[11px] font-mono field-kk-asli"><input type="text" placeholder="NIK" value="${x.nik_asli}" class="w-full p-1 border rounded text-[11px] font-mono field-nik-asli"></td><td class="p-2 space-y-1"><input type="text" placeholder="Nama Ganti" value="${x.nama_ganti}" class="w-full p-1 border rounded text-[11px] field-nama-ganti font-bold text-blue-800"><input type="text" placeholder="No. KK Ganti" value="${x.kk_ganti}" class="w-full p-1 border rounded text-[11px] font-mono field-kk-ganti"><input type="text" placeholder="NIK Ganti" value="${x.nik_ganti}" class="w-full p-1 border rounded text-[11px] font-mono field-nik-ganti"></td><td class="p-2"><input type="text" placeholder="Alasan" value="${x.sebab}" class="w-full p-1 border rounded text-[11px] field-sebab"></td><td class="p-2 text-center"><button onclick="removeEditorRow(this)" class="text-red-500 hover:text-red-700 p-1"><i data-lucide="trash-2" class="h-4 w-4 mx-auto"></i></button></td></tr>`; });
+                tableHtml += `</tbody></table>`; container.innerHTML = tableHtml;
+            } else if (baType === "ba-perwakilan") {
+                document.getElementById('tabel-ba-modal-title').innerText = "Edit Tabel BA Perwakilan";
+                let tableHtml = `<table class="min-w-full divide-y divide-slate-200 text-xs"><thead class="bg-slate-50"><tr><th class="p-2 text-left font-semibold text-slate-600">Penerima Asli (Nama, KK, NIK)</th><th class="p-2 text-left font-semibold text-slate-600">Penerima Perwakilan (Nama, KK, NIK)</th><th class="p-2 text-left font-semibold text-slate-600 w-40">Hubungan</th><th class="p-2 text-center font-semibold text-slate-600 w-12">Hapus</th></tr></thead><tbody class="divide-y divide-slate-200" id="editor-ba-tbody">`;
+                perwakilanList.forEach(x => { tableHtml += `<tr class="hover:bg-slate-50"><td class="p-2 space-y-1"><input type="text" placeholder="Nama Asli" value="${x.nama_asli}" class="w-full p-1 border rounded text-[11px] field-nama-asli font-bold"><input type="text" placeholder="No. KK" value="${x.kk_asli}" class="w-full p-1 border rounded text-[11px] font-mono field-kk-asli"><input type="text" placeholder="NIK" value="${x.nik_asli}" class="w-full p-1 border rounded text-[11px] font-mono field-nik-asli"></td><td class="p-2 space-y-1"><input type="text" placeholder="Nama Wakil" value="${x.nama_wakil}" class="w-full p-1 border rounded text-[11px] field-nama-wakil font-bold text-amber-800"><input type="text" placeholder="No. KK Wakil" value="${x.kk_wakil}" class="w-full p-1 border rounded text-[11px] font-mono field-kk-wakil"><input type="text" placeholder="NIK Wakil" value="${x.nik_wakil}" class="w-full p-1 border rounded text-[11px] font-mono field-nik-wakil"></td><td class="p-2"><input type="text" placeholder="Hubungan" value="${x.hubungan}" class="w-full p-1 border rounded text-[11px] field-hubungan"></td><td class="p-2 text-center"><button onclick="removeEditorRow(this)" class="text-red-500 hover:text-red-700 p-1"><i data-lucide="trash-2" class="h-4 w-4 mx-auto"></i></button></td></tr>`; });
+                tableHtml += `</tbody></table>`; container.innerHTML = tableHtml;
+            }
+            document.getElementById('tabel-ba-modal').classList.remove('hidden'); lucide.createIcons();
+        }
+
+        function removeEditorRow(btn) { btn.closest('tr').remove(); }
+
+        function addBaTableRow() {
+            const baType = document.getElementById('ba-type-select').value; const tbody = document.getElementById('editor-ba-tbody'); const tr = document.createElement('tr'); tr.className = "hover:bg-slate-50";
+            if (baType === "ba-pengganti") { tr.innerHTML = `<td class="p-2 space-y-1"><input type="text" placeholder="Nama" class="w-full p-1 border rounded text-[11px] field-no-asli font-bold"><input type="text" placeholder="No. KK" class="w-full p-1 border rounded text-[11px] font-mono field-kk-asli"><input type="text" placeholder="NIK" class="w-full p-1 border rounded text-[11px] font-mono field-nik-asli"></td><td class="p-2 space-y-1"><input type="text" placeholder="Nama Ganti" class="w-full p-1 border rounded text-[11px] field-nama-ganti font-bold text-blue-800"><input type="text" placeholder="No. KK Ganti" class="w-full p-1 border rounded text-[11px] font-mono field-kk-ganti"><input type="text" placeholder="NIK Ganti" class="w-full p-1 border rounded text-[11px] font-mono field-nik-ganti"></td><td class="p-2"><input type="text" placeholder="Alasan" class="w-full p-1 border rounded text-[11px] field-sebab"></td><td class="p-2 text-center"><button onclick="removeEditorRow(this)" class="text-red-500 hover:text-red-700 p-1"><i data-lucide="trash-2" class="h-4 w-4 mx-auto"></i></button></td>`; }
+            else { tr.innerHTML = `<td class="p-2 space-y-1"><input type="text" placeholder="Nama Asli" class="w-full p-1 border rounded text-[11px] field-nama-asli font-bold"><input type="text" placeholder="No. KK" class="w-full p-1 border rounded text-[11px] font-mono field-kk-asli"><input type="text" placeholder="NIK" class="w-full p-1 border rounded text-[11px] font-mono field-nik-asli"></td><td class="p-2 space-y-1"><input type="text" placeholder="Nama Wakil" class="w-full p-1 border rounded text-[11px] field-nama-wakil font-bold text-amber-800"><input type="text" placeholder="No. KK Wakil" class="w-full p-1 border rounded text-[11px] font-mono field-kk-wakil"><input type="text" placeholder="NIK Wakil" class="w-full p-1 border rounded text-[11px] font-mono field-nik-wakil"></td><td class="p-2"><input type="text" placeholder="Hubungan" class="w-full p-1 border rounded text-[11px] field-hubungan"></td><td class="p-2 text-center"><button onclick="removeEditorRow(this)" class="text-red-500 hover:text-red-700 p-1"><i data-lucide="trash-2" class="h-4 w-4 mx-auto"></i></button></td>`; }
+            tbody.appendChild(tr); lucide.createIcons();
+        }
+
+        function saveBaTableData() {
+            const baType = document.getElementById('ba-type-select').value; const tbody = document.getElementById('editor-ba-tbody'); const rows = tbody.querySelectorAll('tr');
+            if (baType === "ba-pengganti") { penggantiList.length = 0; rows.forEach(tr => { const no_asli = tr.querySelector('.field-no-asli').value.trim(); const kk_asli = tr.querySelector('.field-kk-asli').value.trim(); const nik_asli = tr.querySelector('.field-nik-asli').value.trim(); const nama_ganti = tr.querySelector('.field-nama-ganti').value.trim(); const kk_ganti = tr.querySelector('.field-kk-ganti').value.trim(); const nik_ganti = tr.querySelector('.field-nik-ganti').value.trim(); const sebab = tr.querySelector('.field-sebab').value.trim(); if (no_asli || nama_ganti) penggantiList.push({ no_asli, kk_asli, nik_asli, nama_ganti, kk_ganti, nik_ganti, sebab }); }); }
+            else { perwakilanList.length = 0; rows.forEach(tr => { const nama_asli = tr.querySelector('.field-nama-asli').value.trim(); const kk_asli = tr.querySelector('.field-kk-asli').value.trim(); const nik_asli = tr.querySelector('.field-nik-asli').value.trim(); const nama_wakil = tr.querySelector('.field-nama-wakil').value.trim(); const kk_wakil = tr.querySelector('.field-kk-wakil').value.trim(); const nik_wakil = tr.querySelector('.field-nik-wakil').value.trim(); const hubungan = tr.querySelector('.field-hubungan').value.trim(); if (nama_asli || nama_wakil) perwakilanList.push({ nama_asli, kk_asli, nik_asli, nama_wakil, kk_wakil, nik_wakil, hubungan }); }); }
+            updateBaTemplate(); closeEditTabelBaModal();
+        }
+
+        function closeEditTabelBaModal() { document.getElementById('tabel-ba-modal').classList.add('hidden'); }
+        function printBA() { window.print(); }
+
+        window.onload = function() { checkAuthentication(); };
+    </script>
+</body>
+</html>
